@@ -1,15 +1,19 @@
+from pathlib import Path
+
 from msgspec import Struct, toml
 
-with open("pyproject.toml", "r") as f:
 
-    class PyProject(Struct, frozen=True):
-        class Project(Struct, frozen=True):
-            version: str
+class PyProject(Struct, frozen=True):
+    class Project(Struct, frozen=True):
+        version: str
 
-        project: Project
+    project: Project
 
-    pyproject = toml.decode(f.read(), type=PyProject)
 
+pyproject = toml.decode(
+    Path("pyproject.toml").read_text(),
+    type=PyProject,
+)
 
 __version__ = pyproject.project.version
 __all__ = [__version__]
