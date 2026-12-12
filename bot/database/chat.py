@@ -116,7 +116,7 @@ class Chat(Base, frozen=True):
             .where(C.id == id)
         )
 
-        return json.decode(_, type=ChatSettings)
+        return json.decode(_, type=ChatSettings, strict=False)
 
     @dbmethod
     async def set_setting_raw(
