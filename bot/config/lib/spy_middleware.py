@@ -25,6 +25,7 @@ def parse_html(source: str, blocklist: tuple) -> TgHTML:
             ".ts-disambig",
             ".ve-hide",
             ".mw-editsection",
+            "div.audio-quote-box",
             *blocklist,
         ],
     )
