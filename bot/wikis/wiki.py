@@ -33,6 +33,13 @@ async def fallout(message: types.Message) -> Wikipya:
         ),
     )
 
+@router.message(
+    Command("fallouten"), GetText(disable_reply=True)
+)
+async def fallouten(message: types.Message) -> Wikipya:
+    return Wikipya(
+        base_url="https://fallout.wiki/api.php",
+    )
 
 @router.message(
     Command("gentoo"), GetText(disable_reply=True)
