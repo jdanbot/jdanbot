@@ -50,6 +50,17 @@ async def catch_error(
             bold(_.get(event.exception.args[0]))
         )
 
+    await message.reply(
+        "\n".join(
+            [
+                bold(_.errors.template),
+                code(
+                    event.exception.__str__().split("\n")[0]
+                ),
+            ]
+        )
+    )
+
     if settings.logging_chat is not None:
         reply = message.reply_to_message
 
@@ -77,16 +88,5 @@ async def catch_error(
                 filename=f"{datetime.now()}.md",
             )
         )
-
-    await message.reply(
-        "\n".join(
-            [
-                bold(_.errors.template),
-                code(
-                    event.exception.__str__().split("\n")[0]
-                ),
-            ]
-        )
-    )
 
     raise event.exception
