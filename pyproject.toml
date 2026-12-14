@@ -57,8 +57,5 @@ extend-select = [
 [tool.setuptools]
 py-modules = []
 
-[tool.uv]
-default-groups = []
-
 [tool.pdm.scripts]
 test = {cmd = "python -m unittest tests/test_basic.py"}
