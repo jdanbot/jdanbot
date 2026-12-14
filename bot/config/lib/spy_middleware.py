@@ -14,7 +14,7 @@ from ...lib.models import Article
 def parse_html(source: str, blocklist: tuple) -> TgHTML:
     return TgHTML(
         source,
-        blocklist=[
+        blocklist=(
             ".thumb",
             "span.mw-ext-cite-error",
             ".hatnote",
@@ -27,7 +27,7 @@ def parse_html(source: str, blocklist: tuple) -> TgHTML:
             ".mw-editsection",
             "div.audio-quote-box",
             *blocklist,
-        ],
+        ),
     )
 
 

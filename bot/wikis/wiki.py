@@ -24,13 +24,7 @@ from ..lib.text import fix_words
 )
 async def fallout(message: types.Message) -> Wikipya:
     return Wikipya(
-        base_url="https://fallout.fandom.com/ru/api.php",
-        params=dict(
-            tag_blocklist=[
-                "div.cquote",
-                *TAG_BLOCKLIST,
-            ]
-        ),
+        base_url="https://fallout.fandom.com/ru/api.php"
     )
 
 @router.message(
@@ -48,13 +42,13 @@ async def gentoo(message: types.Message) -> Wikipya:
     return Wikipya(
         base_url="https://wiki.gentoo.org/api.php",
         params=dict(
-            tag_blocklist=[
+            tag_blocklist=(
                 "nav",
                 ".alert",
                 "div.list-group-item",
                 ".noprint",
                 *TAG_BLOCKLIST,
-            ]
+            )
         ),
     )
 
@@ -65,11 +59,11 @@ async def blood(message: types.Message) -> Wikipya:
     return Wikipya(
         base_url="https://www.blood-wiki.org/api.php",
         params=dict(
-            tag_blocklist=[
+            tag_blocklist=(
                 "div.cquote",
                 "div.toccolours",
                 *TAG_BLOCKLIST,
-            ],
+            ),
             fetch_image_from_page=True
         ),
     )
@@ -81,12 +75,6 @@ async def blood(message: types.Message) -> Wikipya:
 async def beholder(message: types.Message) -> Wikipya:
     return Wikipya(
         base_url="https://beholder.fandom.com/ru/api.php",
-        params=dict(
-            tag_blocklist=[
-                "div.cquote",
-                *TAG_BLOCKLIST,
-            ]
-        ),
     )
 
 
@@ -97,15 +85,13 @@ async def lurkmore(message: types.Message) -> Wikipya:
     return Wikipya(
         base_url="https://lurkmore.media/api.php",
         params=dict(
-            tag_blocklist=[
+            tag_blocklist=(
                 "p.quote_sign",
                 "div.quote_wrapper",
                 "div.template",
                 "div.thumb",
-                "img",
-                "br",
                 *TAG_BLOCKLIST,
-            ]
+            )
         ),
     )
 
@@ -116,12 +102,6 @@ async def lurkmore(message: types.Message) -> Wikipya:
 async def tno(message: types.Message) -> Wikipya:
     return Wikipya(
         base_url="https://the-new-order-last-days-of-europe.fandom.com/ru/api.php",
-        params=dict(
-            tag_blocklist=[
-                "div.cquote",
-                *TAG_BLOCKLIST,
-            ]
-        ),
     )
 
 
@@ -152,9 +132,9 @@ async def archwiki(message: types.Message) -> Wikipya:
     return Wikipya(
         base_url="https://wiki.archlinux.org/api.php",
         params=dict(
-            tag_blocklist=[
+            tag_blocklist=(
                 "div.archwiki-template-meta-related-articles"
-            ]
+            )
         ),
     )
 
@@ -237,12 +217,12 @@ async def wikihandler(
     return Wikipya(
         lang,
         params=dict(
-            tag_blocklist=[
+            tag_blocklist=(
                 "div.capsa-vicidata",
                 "div.side-box-flex",
                 "span.navigation-not-searchable",
                 ".ts-fix-template",
-            ]
+            )
         ),
     ), args
 
