@@ -47,8 +47,5 @@ extend-select = [
   "FURB",   # refurb
 ]
 
-[tool.setuptools]
-py-modules = []
-
 [tool.pdm.scripts]
 test = {cmd = "python -m unittest tests/test_basic.py"}
