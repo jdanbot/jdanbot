@@ -148,12 +148,10 @@ class SpyMiddleware(BaseMiddleware):
         page, image, url = await wiki.fetch_all(
             query=query, close_session=False
         )
-
         page_text: str = page.text
-        is_fandom = "fandom.com" in url
 
         if (
-            is_fandom
+            "fandom.com" in url
             or len(
                 parse_html(
                     page_text, wiki.tag_blocklist
