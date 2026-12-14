@@ -18,7 +18,7 @@ dependencies = [
   "aiopytesseract>=0.14.0",
   "tghtml @ git+https://github.com/jdan735/tghtml",
   "iso639-lang>=2.2.3",
-  "wikipya @ git+https://github.com/jdan735/wikipya@dev",
+  "wikipya @ git+https://github.com/jdan735/wikipya@msgspec",
   "msgspec[toml]>=0.21.1",
   "aiosqlite>=0.22.1",
   "pypika>=0.51.1",
