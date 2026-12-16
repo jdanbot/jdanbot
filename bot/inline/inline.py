@@ -3,7 +3,6 @@ from aiogram.types import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
     InlineQueryResultArticle,
-    InlineQueryResultAudio,
     InputTextMessageContent,
 )
 from aiogram.utils.markdown import bold, code

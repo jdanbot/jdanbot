@@ -5,7 +5,6 @@ from aiogram.filters import Command
 from aiogram.utils.markdown import code
 
 from ..config import router, settings
-from ..filters import GetText
 
 egg_commands = []
 
