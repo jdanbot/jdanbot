@@ -1,11 +1,24 @@
 from aiogram import types
 from aiogram.filters import Command
+from aiogram.utils.text_decorations import (
+    markdown_decoration as md,
+)
 from msgspec import Struct
 from selectolax.lexbor import LexborHTMLParser
 
 from ..config import router
 from ..filters import GetText
 from ..lib.aioget import aioget
+from ..lib.unite import unite
+
+
+class CaptchaError(Exception):
+    pass
+
+
+def wrap(content: str, wrapper: str) -> str:
+    return "".join([wrapper, content, wrapper])
+
 
 DISTROS = {
     "OpenBSD Ports": "🐡 OpenBSD",
@@ -16,12 +29,13 @@ DISTROS = {
     "Termux": "🤖 Termux",
     "Ubuntu 26.04": "♻️ Ubuntu 26.04",
     "Artix": "🌌 Artix",
-    "Debian 14": "🌀 Debian 14",
+    "Debian 13": "🌀 Debian 13",
+    "Debian 14": "🌀 Debian 14 (unstable)",
     "pkgsrc-2026Q2": "🚩 NetBSD",
     "FreeBSD Ports": "👹 FreeBSD",
     "nixpkgs stable 26.05": "❄️ NixOS",
     "Gentoo": "🐄 Gentoo Linux",
-    "Gentoo overlay GURU": "🐮 Gentoo GURU"
+    "Gentoo overlay GURU": "🐮 Gentoo GURU",
 }
 
 
@@ -42,7 +56,12 @@ async def get_project(query: str = "inori") -> Project:
     __, text = await aioget(
         f"https://repology.org/badge/vertical-allrepos/{query}.svg"
     )
-    svg = LexborHTMLParser(text).css_first("svg")
+    html = LexborHTMLParser(text)
+
+    try:
+        svg = html.css_first("svg")
+    except AttributeError:
+        raise CaptchaError(html.text())
 
     packages = []
 
@@ -73,11 +92,31 @@ async def get_repology_package(
         pkg.packages,
     )
 
-    msg = f"📦 *{query.capitalize()} Versions*\n\n"
+    msg = unite(
+        "📦",
+        wrap(
+            md.link(
+                query,
+                f"https://repology.org/project/{query}/history"
+            ),
+            "**"
+        ),
+        md.bold("versions"),
+        end="\n\n"
+    )
 
     for v in variants:
         for distro in DISTROS.keys():
             if v.distro == distro:
-                msg += f"*{DISTROS[distro]}*: {v.version}\n"
+                msg += unite(
+                    md.bold(DISTROS[distro]),
+                    md.code(v.version),
+                    separator=": ",
+                    end="\n"
+                )
 
-    await message.reply(msg, parse_mode="Markdown")
+    await message.reply(
+        msg,
+        parse_mode="Markdown",
+        disable_web_page_preview=True,
+    )

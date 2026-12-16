@@ -24,15 +24,33 @@ from ..lib.text import fix_words
 )
 async def fallout(message: types.Message) -> Wikipya:
     return Wikipya(
-        base_url="https://fallout.fandom.com/ru/api.php",
-        params=dict(
-            tag_blocklist=[
-                "div.cquote",
-                *TAG_BLOCKLIST,
-            ]
-        ),
+        base_url="https://fallout.fandom.com/ru/api.php"
     )
 
+@router.message(
+    Command("fallouten"), GetText(disable_reply=True)
+)
+async def fallouten(message: types.Message) -> Wikipya:
+    return Wikipya(
+        base_url="https://fallout.wiki/api.php",
+    )
+
+@router.message(
+    Command("gentoo"), GetText(disable_reply=True)
+)
+async def gentoo(message: types.Message) -> Wikipya:
+    return Wikipya(
+        base_url="https://wiki.gentoo.org/api.php",
+        params=dict(
+            tag_blocklist=(
+                "nav",
+                ".alert",
+                "div.list-group-item",
+                ".noprint",
+                *TAG_BLOCKLIST,
+            )
+        ),
+    )
 
 @router.message(
     Command("blood"), GetText(disable_reply=True)
@@ -41,11 +59,12 @@ async def blood(message: types.Message) -> Wikipya:
     return Wikipya(
         base_url="https://www.blood-wiki.org/api.php",
         params=dict(
-            tag_blocklist=[
+            tag_blocklist=(
                 "div.cquote",
                 "div.toccolours",
                 *TAG_BLOCKLIST,
-            ]
+            ),
+            fetch_image_from_page=True
         ),
     )
 
@@ -56,12 +75,6 @@ async def blood(message: types.Message) -> Wikipya:
 async def beholder(message: types.Message) -> Wikipya:
     return Wikipya(
         base_url="https://beholder.fandom.com/ru/api.php",
-        params=dict(
-            tag_blocklist=[
-                "div.cquote",
-                *TAG_BLOCKLIST,
-            ]
-        ),
     )
 
 
@@ -72,15 +85,13 @@ async def lurkmore(message: types.Message) -> Wikipya:
     return Wikipya(
         base_url="https://lurkmore.media/api.php",
         params=dict(
-            tag_blocklist=[
+            tag_blocklist=(
                 "p.quote_sign",
                 "div.quote_wrapper",
                 "div.template",
                 "div.thumb",
-                "img",
-                "br",
                 *TAG_BLOCKLIST,
-            ]
+            )
         ),
     )
 
@@ -91,12 +102,6 @@ async def lurkmore(message: types.Message) -> Wikipya:
 async def tno(message: types.Message) -> Wikipya:
     return Wikipya(
         base_url="https://the-new-order-last-days-of-europe.fandom.com/ru/api.php",
-        params=dict(
-            tag_blocklist=[
-                "div.cquote",
-                *TAG_BLOCKLIST,
-            ]
-        ),
     )
 
 
@@ -127,9 +132,9 @@ async def archwiki(message: types.Message) -> Wikipya:
     return Wikipya(
         base_url="https://wiki.archlinux.org/api.php",
         params=dict(
-            tag_blocklist=[
+            tag_blocklist=(
                 "div.archwiki-template-meta-related-articles"
-            ]
+            )
         ),
     )
 
@@ -139,7 +144,10 @@ async def archwiki(message: types.Message) -> Wikipya:
 )
 async def encyclopedia(message: types.Message) -> Wikipya:
     return Wikipya(
-        base_url="https://encyclopatia.ru/w/api.php"
+        base_url="https://encyclopatia.ru/w/api.php",
+        params=dict(
+            fetch_image_from_page=True
+        )
     )
 
 
@@ -209,12 +217,12 @@ async def wikihandler(
     return Wikipya(
         lang,
         params=dict(
-            tag_blocklist=[
+            tag_blocklist=(
                 "div.capsa-vicidata",
                 "div.side-box-flex",
                 "span.navigation-not-searchable",
                 ".ts-fix-template",
-            ]
+            )
         ),
     ), args
 
@@ -226,8 +234,12 @@ async def get_summary(
     message: types.Message, query: str
 ) -> Article:
     wiki = Wikipya("ru")
+    wiki.automatic_session_close = False
 
-    summary = await wiki.summary(query)
+    results = await wiki.search(query)
+    summary = await wiki.summary(results[0].title)
+
+    await wiki.close()
 
     try:
         image = summary.original_image.source
@@ -235,12 +247,7 @@ async def get_summary(
         image = None
 
     return Article(
-        text=fix_words(
-            TgHTML(
-                summary.extract_html,
-                enable_preprocess=False,
-            ).parsed
-        ),
+        text=fix_words(TgHTML(summary.extract_html).parsed),
         title=summary.title,
         href=summary.content_urls.desktop.page,
         image=image,

@@ -1,4 +1,7 @@
+from pathlib import Path
+
 from msgspec import toml
 
-with open("bot/triggers/legacy_triggers.toml") as file:
-    triggers = toml.decode(file.read())
+triggers = toml.decode(
+    Path("bot/triggers/legacy_triggers.toml").read_text()
+)

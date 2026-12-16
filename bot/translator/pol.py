@@ -52,7 +52,7 @@ def get_word_variants_based_on_word_len(
 
 
 def load_polish_cyrillic_variant(path: str):
-    schemas = toml.decode(Path(path).open().read()).items()
+    schemas = toml.decode(Path(path).read_text()).items()
     uppercase_schemas = []
 
     for schema in schemas:

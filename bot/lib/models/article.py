@@ -6,6 +6,7 @@ from pydantic import BaseModel
 from selectolax.lexbor import LexborHTMLParser
 
 from ..text import cute_crop
+from ..unite import unite
 
 
 class Article(BaseModel):
@@ -38,21 +39,16 @@ class Article(BaseModel):
         if (
             new_text := cute_crop(self.text, limit=4096)
         ) != "":
-            self.text = new_text
+            self.text = new_text + "…"
         else:
             self.text[:4096]
 
     def get_text(self) -> str:
         return self.format_schema.format(
-            "".join(
-                [
-                    hide_link(self.image)
-                    if self.image
-                    else "",
-                    self.bold2link(self.text).replace(
-                        "&nbsp;", " "
-                    ),
-                ]
+            unite(
+                hide_link(self.image) if self.image else "",
+                self.bold2link(self.text).replace("&nbsp;", " "),
+                separator=""
             )
         )
 

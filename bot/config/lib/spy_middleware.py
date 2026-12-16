@@ -1,11 +1,8 @@
 from collections.abc import Awaitable
 from typing import Any, Callable, override
 
-import aiohttp
 from aiogram import BaseMiddleware, types
 from aiogram.filters import Command as CommandFilter
-from msgspec import json
-from selectolax.lexbor import LexborHTMLParser
 from tghtml import TgHTML
 from wikipya.clients import Fandom, MediaWiki, Wikipedia
 
@@ -14,88 +11,11 @@ from ...database import Command, Member
 from ...lib.models import Article
 
 
-async def fetch_all(
-    client: Wikipedia,
-    query: str | int,
-    to_section: int = 0,
-    fetch_image_from_page: bool = False,
-):
-    if isinstance(query, int):
-        query = await client.get_page_name(query)
-
-    client.automatic_session_close = False
-
-    async with aiohttp.ClientSession(
-        headers={
-            "User-Agent": "Mozilla/5.0 (iPad; CPU OS 12_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
-            "Accept-Encoding": "gzip",
-        },
-    ) as session:
-        r = await session.get(
-            f"{client.url}?&action=query&titles={query}&format=json"
-        )
-
-        try:
-            res = json.decode(await r.text())
-        except Exception:
-            id_ = "-1"
-        else:
-            id_ = list(res["query"]["pages"].keys())[0]
-
-    if id_ != "-1":
-        title = res["query"]["pages"][id_]["title"]
-        page = await client.page(
-            title, to_section=to_section
-        )
-    else:
-        search = await client.search(query)
-        result = search[0]
-
-        page = await client.page(
-            result.title, to_section=to_section
-        )
-
-        title = result.title
-
-    BASE_URL = client.url.url.removesuffix(
-        "/api.php"
-    ).removesuffix("/w")
-
-    try:
-        opensearch = await client.opensearch(title)
-        link = opensearch.results[0].link
-    except Exception:
-        link = f"{BASE_URL}/wiki/{title}"
-
-    if fetch_image_from_page:
-        try:
-            image = (
-                LexborHTMLParser(page.text)
-                .css_first("img")
-                .attributes.get("srcset", "")
-            )
-            image = BASE_URL + image.split(" ")[-2]
-        except Exception:
-            image = None
-    else:
-        try:
-            image = await client.image(page.title)
-        except Exception:
-            image = None
-
-    return page, image, link
-
-
 def parse_html(source: str, blocklist: tuple) -> TgHTML:
     return TgHTML(
         source,
-        blocklist=[
-            "div.navigation-not-searchable",
-            "table",
-            ".error",
-            ".noprint",
+        blocklist=(
             ".thumb",
-            "span.error",
             "span.mw-ext-cite-error",
             ".hatnote",
             "div#toc",
@@ -105,8 +25,9 @@ def parse_html(source: str, blocklist: tuple) -> TgHTML:
             ".ts-disambig",
             ".ve-hide",
             ".mw-editsection",
+            "div.audio-quote-box",
             *blocklist,
-        ],
+        ),
     )
 
 
@@ -224,20 +145,13 @@ class SpyMiddleware(BaseMiddleware):
         else:
             send_original_html = False
 
-        page, image, url = await fetch_all(
-            client=wiki,
-            query=query,
-            fetch_image_from_page=(
-                "encyclopatia.ru" in wiki.url.url
-                or "blood-wiki.org" in wiki.url.url
-            ),
+        page, image, url = await wiki.fetch_all(
+            query=query, close_session=False
         )
-
         page_text: str = page.text
-        is_fandom = "fandom.com" in url
 
         if (
-            is_fandom
+            "fandom.com" in url
             or len(
                 parse_html(
                     page_text, wiki.tag_blocklist
@@ -278,7 +192,7 @@ class SpyMiddleware(BaseMiddleware):
             pass
 
         return Article(
-            text=x.parsed or "",
+            text=x.parsed.replace("&lt;translate&gt;", "") or "",
             href=url,
             image=image,
             title=page.title,
@@ -293,9 +207,6 @@ class SpyMiddleware(BaseMiddleware):
 
         params = result.params or {}
         text = result.get_text()
-
-        if len(text) > 4096:
-            text = text[:4094] + "…"
 
         params = dict(
             disable_web_page_preview=(
