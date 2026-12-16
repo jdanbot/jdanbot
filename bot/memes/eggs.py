@@ -45,7 +45,7 @@ async def sendEgg(message: types.Message):
 
 @router.message(Command("say"))
 async def say(message: types.Message):
-    await message.reply("Voices... voices are quiet now")
+    await message.reply("Voices\.\.\. voices are quiet now")
 
 
 @router.message(Command("0x00001488"))
