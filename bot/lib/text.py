@@ -18,30 +18,6 @@ def prettyword(
         return forms[2]
 
 
-def paginate(
-    data: str, page: int = 0, limit: int = 10
-) -> str:
-    """
-    FROM AIOGRAM2
-
-    Slice data over pages
-
-    :param data: any iterable object
-    :type data: :obj:`typing.Iterable`
-    :param page: number of page
-    :type page: :obj:`int`
-    :param limit: items per page
-    :type limit: :obj:`int`
-    :return: sliced object
-    :rtype: :obj:`typing.Iterable`
-    """
-    return data[page * limit : page * limit + limit]
-
-
-def cute_crop(text: str, limit: int = 100) -> str:
-    return paginate(data=text, limit=limit)
-
-
 def fix_words(text: str) -> str:
     namelist = [
         ["у́", "у"],
