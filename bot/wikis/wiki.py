@@ -61,7 +61,7 @@ async def hellsing(message: types.Message) -> Wikipya:
         base_url="https://hellsing.fandom.com/api.php",
         params=dict(
             tag_blocklist=(
-                "div.article-tags",
+                "div.article-tabs",
                 *TAG_BLOCKLIST,
             )
         ),
