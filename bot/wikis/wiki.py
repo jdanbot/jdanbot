@@ -53,6 +53,21 @@ async def gentoo(message: types.Message) -> Wikipya:
     )
 
 @router.message(
+    Command("hellsingen", "hl"),
+    GetText(disable_reply=True),
+)
+async def hellsing(message: types.Message) -> Wikipya:
+    return Wikipya(
+        base_url="https://hellsing.fandom.com/api.php",
+        params=dict(
+            tag_blocklist=(
+                "div.article-tags",
+                *TAG_BLOCKLIST,
+            )
+        ),
+    )
+
+@router.message(
     Command("blood"), GetText(disable_reply=True)
 )
 async def blood(message: types.Message) -> Wikipya:
