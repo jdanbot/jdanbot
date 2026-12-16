@@ -5,7 +5,6 @@ from aiogram.utils.markdown import hide_link
 from pydantic import BaseModel
 from selectolax.lexbor import LexborHTMLParser
 
-from ..text import cute_crop
 from ..unite import unite
 
 
@@ -36,12 +35,8 @@ class Article(BaseModel):
                 )
             )
 
-        if (
-            new_text := cute_crop(self.text, limit=4094)
-        ) != "":
-            self.text = new_text + "…"
-        else:
-            self.text[:4096]
+        if len(self.text) >= 4096:
+            self.text = self.text[:4094] + "…"
 
     def get_text(self) -> str:
         return self.format_schema.format(
