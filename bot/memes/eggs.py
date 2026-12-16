@@ -5,8 +5,6 @@ from aiogram.filters import Command
 from aiogram.utils.markdown import code
 
 from ..config import router, settings
-from ..filters import GetText
-from ..lib import chez
 
 egg_commands = []
 
@@ -45,9 +43,9 @@ async def sendEgg(message: types.Message):
     )
 
 
-@router.message(Command("say"), GetText())
-async def say(message: types.Message, query: str):
-    await message.reply_voice(chez.say(query))
+@router.message(Command("say"))
+async def say(message: types.Message):
+    await message.reply("Voices... voices are quiet now")
 
 
 @router.message(Command("0x00001488"))

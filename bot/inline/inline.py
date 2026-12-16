@@ -3,7 +3,6 @@ from aiogram.types import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
     InlineQueryResultArticle,
-    InlineQueryResultAudio,
     InputTextMessageContent,
 )
 from aiogram.utils.markdown import bold, code
@@ -12,7 +11,6 @@ from wikipya.aiowiki import Wikipya
 
 from ..config import WIKIPEDIA_LANGS, bot, router
 from ..config.lib.spy_middleware import SpyMiddleware
-from ..lib import chez
 from ..lib.models import Article
 from ..wikis.wiktionary import get_word
 
@@ -21,14 +19,6 @@ from ..wikis.wiktionary import get_word
 async def inline_mode_menu(inline_query: types.InlineQuery):
     await inline_query.answer(
         results=[
-            InlineQueryResultArticle(
-                id="4",
-                title="Озвучить текст (не работает)",
-                description="Для использования введите\n@jdan734_bot say <запрос>.",
-                input_message_content=InputTextMessageContent(
-                    message_text="Мне нечего озвучивать\\. Введи текст"
-                ),
-            ),
             InlineQueryResultArticle(
                 id="5",
                 title="Найти в Википедии (ru)",
@@ -103,21 +93,6 @@ async def dot_in_end_please(query: types.CallbackQuery):
     ]
 
     return await bot.answer_inline_query(query.id, btns)
-
-
-@router.inline_query(F.query.startswith("say"))
-async def query_say(query: types.InlineQuery):
-    q = query.query.strip()
-
-    btns = [
-        InlineQueryResultAudio(
-            id="1",
-            title=q[:-1],
-            audio_url=chez.say(q),
-        )
-    ]
-
-    await query.answer(btns)
 
 
 @router.inline_query(
