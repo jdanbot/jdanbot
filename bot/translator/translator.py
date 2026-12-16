@@ -13,7 +13,6 @@ from ..config.languages import (
     GTRANSLATE_LANGS as LANGS,
 )
 from ..filters import GetText
-from ..lib.text import cute_crop
 from .lib.aiogoogletrans import AioGoogleTranslator
 
 LANG_COMMANDS_TR = [
@@ -52,7 +51,7 @@ async def translate(
     translation = await t.translate(query)
 
     await message.reply(
-        cute_crop(translation, limit=4096),
+        translation[4096],
         disable_web_page_preview=True,
         parse_mode=None,
     )

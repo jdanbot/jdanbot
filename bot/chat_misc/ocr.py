@@ -6,7 +6,6 @@ from aiogram import F, types
 
 from ..config import bot, router
 from ..lib.errors import JdanbotError
-from ..lib.text import cute_crop
 from ..translator.lib.aiogoogletrans import (
     AioGoogleTranslator,
 )
@@ -77,7 +76,7 @@ async def from_ocr(message: types.Message):
     text = await t.translate(text)
 
     await message.reply(
-        cute_crop(text, limit=4096),
+        text[:4096],
         parse_mode=None,
         disable_web_page_preview=True,
     )
