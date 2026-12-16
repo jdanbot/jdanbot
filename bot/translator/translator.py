@@ -51,7 +51,7 @@ async def translate(
     translation = await t.translate(query)
 
     await message.reply(
-        translation[4096],
+            translation[:4096],
         disable_web_page_preview=True,
         parse_mode=None,
     )
