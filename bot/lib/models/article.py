@@ -37,7 +37,7 @@ class Article(BaseModel):
             )
 
         if (
-            new_text := cute_crop(self.text, limit=4096)
+            new_text := cute_crop(self.text, limit=4094)
         ) != "":
             self.text = new_text + "…"
         else:
