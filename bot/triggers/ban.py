@@ -129,7 +129,7 @@ async def get_a_ban(message: types.Message):
     Check(ChatSettings.enable_triggers),
 )
 async def why_list(message: types.Message):
-    await message.reply(choice(triggers["why_list"]))
+    await message.reply(choice(triggers["why_list"]), parse_mode=None)
 
 
 @router.message(
@@ -145,13 +145,16 @@ async def question(message):
         .removeprefix("бот,")
         .removesuffix("?")
     )
-    cuts = (
+    cut = choice(
         cuts
         if len(cuts := text.split(" или ")) > 1
         else text.split(" чи ")
-    )
+    ).strip().capitalize()
 
-    await message.reply(choice(cuts).strip().capitalize())
+    if cut == "":
+        await message.reply(choice(["Да\.", "Нет\."]))
+
+    await message.reply(cut, parse_mode=None)
 
 
 @router.message(
