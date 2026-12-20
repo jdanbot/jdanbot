@@ -21,7 +21,7 @@ async def netscape(
     html = TgHTML(text, enable_preprocess=True)
 
     return Article(
-        text=str(html),
+        text=str(html)[:4000],
         href=query,
         parse_mode="HTML",
         force_add_title=True,
