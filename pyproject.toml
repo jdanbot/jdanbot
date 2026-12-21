@@ -5,7 +5,7 @@ description = "Multifunctional Telegram Bot for banning and stuff."
 authors = [
   { name = "Daniel Zakharov", email = "gzdan734@gmail.com" }
 ]
-license = "MIT"
+license = "AGPL-3.0"
 readme = "README.md"
 requires-python = "<3.15,>=3.13"
 dependencies = [
