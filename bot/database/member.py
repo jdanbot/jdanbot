@@ -308,7 +308,7 @@ class Member(Struct, frozen=True):
                 E.date.like(f"{year}%") if year else EmptyCriterion()
             )
             .where(E.chat_id == self.chat_id)
-            .where(P.is_allowed == 1)
+            .where(P.is_allowed == 1 if not year else EmptyCriterion())
             .groupby(U.id)
             .orderby(
                 Field("events_count"), order=Order.desc
