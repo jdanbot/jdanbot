@@ -5,12 +5,11 @@ from zoneinfo import ZoneInfo
 
 from aiogram import types
 from aiogram.utils.markdown import hlink, link
-from aiogram.utils.text_decorations import (
-    markdown_decoration as md,
-)
+from aiogram.utils.text_decorations import markdown_decoration as md
 from msgspec import Struct, convert
 from pypika import Field, Order, Query
 from pypika import functions as fn
+from pypika.terms import EmptyCriterion
 
 from ..config.bot import COMMANDS, bot
 from ..config.config import settings
@@ -287,6 +286,7 @@ class Member(Struct, frozen=True):
     @dbmethod
     async def get_top_pidors(
         self,
+        year: int | None = None,
         limit: int = 10,
         *,
         conn: BetterConnection,
@@ -303,6 +303,9 @@ class Member(Struct, frozen=True):
             .on(P.id == E.pidor_id)
             .join(U)
             .on(U.id == P.user_id)
+            .where(
+                E.date.like(f"{year}%") if year else EmptyCriterion()
+            )
             .where(E.chat_id == self.chat_id)
             .where(P.is_allowed == 1)
             .groupby(U.id)
