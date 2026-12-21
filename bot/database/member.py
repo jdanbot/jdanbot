@@ -5,7 +5,9 @@ from zoneinfo import ZoneInfo
 
 from aiogram import types
 from aiogram.utils.markdown import hlink, link
-from aiogram.utils.text_decorations import markdown_decoration as md
+from aiogram.utils.text_decorations import (
+    markdown_decoration as md,
+)
 from msgspec import Struct, convert
 from pypika import Field, Order, Query
 from pypika import functions as fn
@@ -14,6 +16,7 @@ from pypika.terms import EmptyCriterion
 from ..config.bot import COMMANDS, bot
 from ..config.config import settings
 from ..lib.admin import check_admin
+from ..lib.unite import unite
 from ._base import BetterConnection, dbmethod
 from ._extras import IsInserted, Random, Unixepoch
 from ._tables import CMD, C, E, M, P, U, W
@@ -49,9 +52,7 @@ class Member(Struct, frozen=True):
     @property
     def full_name(self) -> str:
         if self.last_name:
-            return " ".join(
-                [self.first_name, self.last_name]
-            )
+            return unite(self.first_name, self.last_name)
 
         return self.first_name
 

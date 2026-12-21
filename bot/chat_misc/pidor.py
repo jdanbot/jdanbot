@@ -1,6 +1,5 @@
-from datetime import datetime
-
 import asyncio
+from datetime import datetime
 from random import choice
 
 from aiogram import types

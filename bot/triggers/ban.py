@@ -152,7 +152,7 @@ async def question(message):
     ).strip().capitalize()
 
     if cut == "":
-        await message.reply(choice(["Да\.", "Нет\."]))
+        await message.reply(choice(["Да\\.", "Нет\\."]))
 
     await message.reply(cut, parse_mode=None)
 
