@@ -6,6 +6,7 @@ members = ["member", "members"]
 
 [pidor]
 top_10 = "Top 10 *pidors* of all time:"
+top_year = "Top 10 *pidors* of {year}:"
 total_members = "All members — `{count}`"
 reg = "You're not in the database. Sign up via /pidorreg"
 in_db = "Caught in the database, look for yourself in `jdanbot.db`"
@@ -14,6 +15,9 @@ already_in_db = "Find youself in `jdanbot.db`"
 works_only_in_chats = "Pidor of the day only works in chats!"
 pidor_left = "I found the pidor of the day, but it looks like he left from this chat (wow pidor!), So try again!"
 rejoin_in_game = "You returned into `jdanbot.db`"
+
+year_unavailable = "There is hardly the end of {year}"
+no_pidors_in_year = "Unfortunately, there were no pidors in {year}"
 
 today_pidor = [
   "Today *pidor of day* is {user}",

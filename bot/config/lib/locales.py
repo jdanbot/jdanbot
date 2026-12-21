@@ -46,8 +46,12 @@ class Locale(Struct, frozen=True):
 
     class Pidor(Struct, frozen=True):
         top_10: str
+        top_year: Template
         works_only_in_chats: str
         total_members: Template
+
+        year_unavailable: Template
+        no_pidors_in_year: Template
 
         reg: str
         in_db: str

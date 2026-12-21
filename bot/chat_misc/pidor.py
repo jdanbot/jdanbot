@@ -113,11 +113,14 @@ async def pidor_stats(
     _: Locale,
 ):
     year = command.command.removeprefix("pidorstats") or None
-    msg = _.pidor.top_10 + "\n\n"
+    msg = (
+        _.pidor.top_10 if not year
+        else _.pidor.top_year(year=year)
+    ) + "\n\n"
 
     now = datetime.now()
     if year and now.year < int(year):
-        await message.reply("There is hardly the end of 2026")
+        await message.reply(_.pidor.year_unavailable(year=now.year))
         return
 
     if (chat_count := await member.get_pidor_count()) == 0:
@@ -137,9 +140,7 @@ async def pidor_stats(
         )
 
     if not len(_pidors):
-        return await message.reply(
-            f"Unfortunately, there are no pidors in {year}"
-        )
+        return await message.reply(_.pidor.no_pidors_in_year(year=year))
 
     msg += "\n" + _.pidor.total_members(
         count=unite(chat_count, prettyword(chat_count, _.cases.members))
