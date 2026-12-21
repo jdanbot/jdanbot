@@ -1,13 +1,16 @@
+from datetime import datetime
+
 import asyncio
 from random import choice
 
 from aiogram import types
 from aiogram.exceptions import TelegramBadRequest
-from aiogram.filters import Command
+from aiogram.filters import Command, CommandObject
 from aiogram.utils.markdown import bold, italic
 
 from bot.database.member import Member
 from bot.database.pidor import Pidor
+from bot.lib.unite import unite
 
 from ..config import is_test_session
 from ..config.bot import router
@@ -100,21 +103,30 @@ def get_emojed_num(num: int) -> str:
     return ["🥇", "🥈", "🥉", f"{num}."][min(num - 1, 3)]
 
 
-@router.message(Command("pidorstats"))
+@router.message(Command(
+    "pidorstats",
+    *(f"pidorstats{year}" for year in range(2021, 2028)),
+))
 async def pidor_stats(
     message: types.Message,
     member: Member,
+    command: CommandObject,
     _: Locale,
 ):
+    year = command.command.removeprefix("pidorstats") or None
     msg = _.pidor.top_10 + "\n\n"
-    chat_count = await member.get_pidor_count()
 
-    if chat_count == 0:
+    now = datetime.now()
+    if year and now.year < int(year):
+        await message.reply("There is hardly the end of 2026")
+        return
+
+    if (chat_count := await member.get_pidor_count()) == 0:
         await message.reply(_.pidor.stats_unavailable)
         return
 
     for num, pidor in enumerate(
-        await member.get_top_pidors(), 1
+        (_pidors := await member.get_top_pidors(year)), 1
     ):
         count = prettyword(pidor.count, _.cases.times)
 
@@ -125,15 +137,16 @@ async def pidor_stats(
             count,
         )
 
-    msg += "\n"
-    msg += _.pidor.total_members(
-        count=f"{chat_count} {prettyword(chat_count, _.cases.members)}",
+    if not len(_pidors):
+        return await message.reply(
+            f"Unfortunately, there are no pidors in {year}"
+        )
+
+    msg += "\n" + _.pidor.total_members(
+        count=unite(chat_count, prettyword(chat_count, _.cases.members))
     )
 
-    await message.reply(
-        msg,
-        parse_mode="Markdown",
-    )
+    await message.reply(msg, parse_mode="Markdown")
 
 
 @router.message(Command("pidorreg", "pidoreg"))
