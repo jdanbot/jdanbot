@@ -1,8 +1,8 @@
 lang = "en"
 
 [cases]
-times = ["раз", "раза", "раз"]
-members = ["участник", "участника", "участников"]
+times = ["time", "times"]
+members = ["member", "members"]
 
 [pidor]
 top_10 = "Top 10 *pidors* of all time:"
