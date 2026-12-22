@@ -170,7 +170,7 @@ class SpyMiddleware(BaseMiddleware):
                     # + page3.text[: page3.text.find("<h3>")]
                 )
             except Exception:
-                raise
+                pass
 
         await wiki.close()
 
