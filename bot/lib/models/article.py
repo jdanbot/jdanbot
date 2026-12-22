@@ -8,6 +8,11 @@ from selectolax.lexbor import LexborHTMLParser
 from ..unite import unite
 
 
+B = lambda x: f"<b>{x}</b>"
+A = lambda x, y: f'<a href="{y}">{x}</a>'
+to_tag = lambda x: LexborHTMLParser(x, is_fragment=True).root
+
+
 class Article(BaseModel):
     text: str
     format_schema: str = "{}"
@@ -58,9 +63,17 @@ class Article(BaseModel):
 
         if self.title and html.startswith(self.title):
             return self.bold2link(
-                f"<b>{self.title}</b>"
-                + html.removeprefix(self.title)
+                B(self.title) + html.removeprefix(self.title)
             )
+
+        for tag in b:
+            if self.title and tag.text() == self.title:
+                tag.replace_with(
+                    to_tag(
+                        B(A(self.title, self.href))
+                    )
+                )
+                return sel.inner_html
 
         if (
             len(b) == 0 or self.force_add_title
@@ -68,27 +81,23 @@ class Article(BaseModel):
             html = html.replace(" – ", " — ")
             self.force_add_title = False
 
-            if (
-                "Beholder" in html
-                or html.split(" — ", maxsplit=1)[0]
-                == self.title
-            ):
+            if html.split(" — ", maxsplit=1)[0] == self.title:
                 return self.bold2link(
                     html.replace(
                         f"{self.title} — ",
-                        f"<b>{self.title}</b> — ",
+                        f"{B(self.title)} — ",
                     )
                 )
             else:
                 return self.bold2link(
-                    f"<b>{self.title}</b>\n\n{html}"
+                    f"{B(self.title)}\n\n{html}"
                 )
 
         if len(b) > 0:
             b[0].replace_with(
-                LexborHTMLParser(
-                    f"""<b><a href="{self.href}">{b[0].inner_html}</a></b>"""
-                ).body.child
+                to_tag(
+                    B(A(b[0].inner_html, self.href))
+                )
             )
             return sel.inner_html
 
