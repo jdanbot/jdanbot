@@ -225,7 +225,7 @@ async def test(query: types.ChosenInlineResult) -> Article:
 
     x = TgHTML(
         page.text,
-        blocklist=[
+        blocklist=(
             "div.navigation-not-searchable",
             "table",
             ".error",
@@ -240,7 +240,7 @@ async def test(query: types.ChosenInlineResult) -> Article:
             "span.mbox-date",
             ".ts-disambig",
             *wiki.tag_blocklist,
-        ],
+        ),
     )
 
     text = x.parsed.strip()
