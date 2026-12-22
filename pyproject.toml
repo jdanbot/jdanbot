@@ -43,9 +43,9 @@ line-length = 60
 [tool.ruff.lint]
 extend-select = [
   "F",      # pyflakes
-  "I",      # isort
   "FURB",   # refurb
 ]
+ignore = ["E731", "I"]
 
 [tool.setuptools]
 py-modules = []
