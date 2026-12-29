@@ -196,7 +196,7 @@ language_text = "*Language settings*"
 warns_to_ban_text = "*Count of warns until get a ban*"
 
 [menu]
-main = "\"✋ Hi!\" I'm a bot with blackjack and bans. I can ban, take information from services, tell who's pidor of the day, and also be a notary"
+main = "*✋ Hi!* I'm a bot with blackjack and bans. I can ban, take information from services, tell who's pidor of the day, and also be a notary"
 network = """
 *Services*
 
