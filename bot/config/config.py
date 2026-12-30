@@ -1,17 +1,10 @@
 import os
-import sys
 from pathlib import Path
 
 from msgspec import Struct, toml
 
 from .languages import WIKIPEDIA_LANGS
-
-is_test_session = any(
-    [
-        "pytest" in sys.argv[0],
-        "unittest" in sys.argv[0],
-    ]
-)
+from ..lib.is_test_session import is_test_session
 
 
 class Settings(Struct):

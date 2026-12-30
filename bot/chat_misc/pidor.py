@@ -11,11 +11,11 @@ from bot.database.member import Member
 from bot.database.pidor import Pidor
 from bot.lib.unite import unite
 
-from ..config import is_test_session
 from ..config.bot import router
 from ..config.lib.locales import Locale
 from ..database._base import BetterConnection, dbmethod
 from ..lib.text import prettyword
+from ..lib.is_test_session import is_test_session
 
 
 @dbmethod

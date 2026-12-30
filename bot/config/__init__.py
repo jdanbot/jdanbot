@@ -4,7 +4,6 @@ from .bot import bot, dp, router
 from .config import (
     WIKI_COMMANDS,
     WIKIPEDIA_SHORTCUTS,
-    is_test_session,
     settings,
 )
 from .languages import (
@@ -29,6 +28,5 @@ __all__ = (
     dp,
     router,
     Locale,
-    is_test_session,
     __version__,
 )

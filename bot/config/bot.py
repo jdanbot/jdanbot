@@ -3,7 +3,8 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from msgspec import Struct
 
-from .config import is_test_session, settings
+from .config import settings
+from ..lib.is_test_session import is_test_session
 
 if not is_test_session:
     bot: Bot = Bot(
