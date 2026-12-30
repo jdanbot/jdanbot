@@ -1,16 +1,20 @@
 from typing import Any
 
-from aiogram import types
-from aiogram.utils.markdown import hide_link
 from pydantic import BaseModel
 from selectolax.lexbor import LexborHTMLParser
 
 from ..unite import unite
-
+from ..is_test_session import is_test_session
 
 B = lambda x: f"<b>{x}</b>"
 A = lambda x, y: f'<a href="{y}">{x}</a>'
 to_tag = lambda x: LexborHTMLParser(x, is_fragment=True).root
+
+
+if is_test_session:
+    hide_link = lambda x: A("&#8203;", x)
+else:
+    from aiogram.utils.markdown import hide_link
 
 
 class Article(BaseModel):
@@ -20,7 +24,7 @@ class Article(BaseModel):
     image: str | None = None
     href: str | None = None
 
-    keyboard: types.InlineKeyboardMarkup | None = None
+    keyboard: Any = None
     parse_mode: str | None = "HTML"
     disable_web_page_preview: bool = False
 
