@@ -1,10 +1,10 @@
 from typing import Any
 
-from pydantic import BaseModel
+from msgspec import Struct
 from selectolax.lexbor import LexborHTMLParser
 
-from ..unite import unite
 from ..is_test_session import is_test_session
+from ..unite import unite
 
 B = lambda x: f"<b>{x}</b>"
 A = lambda x, y: f'<a href="{y}">{x}</a>'
@@ -17,7 +17,7 @@ else:
     from aiogram.utils.markdown import hide_link
 
 
-class Article(BaseModel):
+class Article(Struct):
     text: str
     format_schema: str = "{}"
     title: str | None = None
