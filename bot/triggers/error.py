@@ -6,6 +6,7 @@ from aiogram.utils.markdown import bold, code
 
 from ..config import LANGS, bot, router, settings
 from ..config.lib.locales import Locale
+from ..lib.unite import unite
 
 log_schema = """
 {name} [{id}]
@@ -79,13 +80,12 @@ async def catch_error(
         )
 
     await message.reply(
-        "\n".join(
-            [
-                bold(_.errors.template),
-                code(
-                    event.exception.__str__().split("\n")[0]
-                ),
-            ]
+        unite(
+            bold(_.errors.template),
+            code(
+                event.exception.__str__().split("\n")[0]
+            ),
+            separator="\n"
         )
     )
 
