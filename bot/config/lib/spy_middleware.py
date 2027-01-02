@@ -5,13 +5,14 @@ from aiogram import BaseMiddleware, types
 from aiogram.filters import Command as CommandFilter
 from tghtml import TgHTML
 from wikipya.clients import Fandom, MediaWiki, Wikipedia
+from wikipya.constants import TAG_BLOCKLIST
 
 from ...config import bot
 from ...database import Command, Member
 from ...lib.models import Article
 
 
-def parse_html(source: str, blocklist: tuple) -> TgHTML:
+def parse_html(source: str, blocklist: tuple = TAG_BLOCKLIST) -> TgHTML:
     return TgHTML(
         source,
         blocklist=(
@@ -28,7 +29,7 @@ def parse_html(source: str, blocklist: tuple) -> TgHTML:
             "div.audio-quote-box",
             *blocklist,
         ),
-    )
+    ).parsed
 
 
 class SpyMiddleware(BaseMiddleware):
@@ -137,9 +138,7 @@ class SpyMiddleware(BaseMiddleware):
     async def run_mediawiki_handler(
         self, wiki: Fandom, query: int | str
     ) -> Article:
-        if isinstance(query, str) and query.endswith(
-            "SOURCE"
-        ):
+        if isinstance(query, str) and query.endswith("SOURCE"):
             query = query.removesuffix("SOURCE")
             send_original_html = True
         else:
@@ -152,23 +151,11 @@ class SpyMiddleware(BaseMiddleware):
 
         if (
             "fandom.com" in url
-            or len(
-                parse_html(
-                    page_text, wiki.tag_blocklist
-                ).parsed
-            )
-            < 200
+            or len(parse_html(page_text)) < 200
         ):
             try:
-                page2 = await wiki.page(
-                    page.title, section=1, to_section=2
-                )
-
-                page_text = (
-                    page_text
-                    + page2.text[: page2.text.find("<h3>")]
-                    # + page3.text[: page3.text.find("<h3>")]
-                )
+                page2 = await wiki.page(page.title, section=1, to_section=2)
+                page_text = page_text + page2.text[: page2.text.find("<h3>")]
             except Exception:
                 pass
 
@@ -180,7 +167,7 @@ class SpyMiddleware(BaseMiddleware):
         if page_text.strip().endswith("</h2>"):
             page_text = page_text[: page_text.rfind("<h2>")]
 
-        x = parse_html(page_text, wiki.tag_blocklist)
+        x = parse_html(page_text)
 
         image: str | None = (
             None if image in (-1, "-1") else image
@@ -192,7 +179,7 @@ class SpyMiddleware(BaseMiddleware):
             pass
 
         return Article(
-            text=x.parsed.replace("&lt;translate&gt;", "") or "",
+            text=x.replace("&lt;translate&gt;", "") or "",
             href=url,
             image=image,
             title=page.title,
